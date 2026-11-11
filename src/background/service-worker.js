@@ -93,7 +93,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       /* ----- P2：ui 状态与调试（v1 兼容消息已按 D9「同进同退」全部移除） ----- */
       case 'quorb/ui:save': {
         const patch = {};
-        for (const k of ['pos', 'docked', 'order', 'orbScope']) if (k in msg) patch[k] = msg[k];
+        for (const k of ['pos', 'docked', 'dockPos', 'order', 'orbScope']) if (k in msg) patch[k] = msg[k];
         await setUi(patch);
         sendResponse({ ok: true });
         break;

@@ -149,7 +149,7 @@ export async function buildGetResponse() {
   const conns = Object.entries(all || {})
     .filter(([k]) => k.startsWith('conn:'))
     .map(([, v]) => v);
-  const ui = all?.ui || { orbScope: 'all', pos: null, docked: null, hiddenOrigins: [], order: [] };
+  const ui = all?.ui || { orbScope: 'all', pos: null, docked: null, dockPos: null, hiddenOrigins: [], order: [] };
   const order = ui.order || [];
   conns.sort((a, b) => ((order.indexOf(a.id) + 1) || 1e9) - ((order.indexOf(b.id) + 1) || 1e9));
 
@@ -171,6 +171,7 @@ export async function buildGetResponse() {
       orbScope: ui.orbScope || 'all',
       pos: ui.pos || null,
       docked: ui.docked || null,
+      dockPos: ui.dockPos || null,
       hiddenOrigins: ui.hiddenOrigins || [],
       order,
     },

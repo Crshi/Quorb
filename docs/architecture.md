@@ -153,7 +153,7 @@ conn:<id>   = { id, provider, label, enabled,
                 pollMinutes, lastSyncAt,
                 status: { state: 'ok'|'syncing'|'auth'|'error', message, ts } }
 snap:<id>   = { ts, gen, endpoint, plan, windows[], raw }
-ui          = { orbScope: 'all' | '<connId>', pos, docked,
+ui          = { orbScope: 'all' | '<connId>', pos, docked, dockPos,
                 hiddenOrigins: [], order: [<connId>…] }
 ```
 
@@ -255,7 +255,7 @@ aggregate(entries /* [{ conn, snapshot? }] */, { now }) → {
 | `quorb/conn:toggle` | `{ id, enabled? }` | 启停，不删数据 |
 | `quorb/conn:setPoll` | `{ id, minutes }` | 替代 `quorb/setPoll` |
 | `quorb/conn:refresh` | `{ id? }`（缺省全部） | 替代 `quorb/refresh` |
-| `quorb/ui:save` | `{ pos?, docked?, order?, orbScope? }` | 替代 `quorb/savePos` 并扩展 |
+| `quorb/ui:save` | `{ pos?, docked?, dockPos?, order?, orbScope? }` | 替代 `quorb/savePos` 并扩展；dockPos = 停靠态完整坐标（沿边保留用，缺省回退边正中） |
 | `quorb/toggleOrigin` `quorb/diagnose` `quorb/openSidePanel` `quorb/toggleSidePanel` `quorb/openOptions` `quorb/openConnect` `quorb/openConsole` | | 保留；diagnose 升级为逐连接输出 |
 
 P1 期间 `quorb/get` 额外投影一份旧字段（`snapshot`/`status`/`pollMinutes` 等，

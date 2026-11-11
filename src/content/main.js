@@ -5,8 +5,9 @@
  * 调试：URL hash 带 #quorb-open 自动展开面板；#quorb-hide 不挂载。
  * ============================================================ */
 import { send, reload, onStorageChanged } from './bridge.js';
-import { detectDark, renderOrb, clampPos, renderPos, dockOffset, savePos, wireOrb } from './orb.js';
+import { detectDark, renderOrb, clampPos, renderPos, savePos, wireOrb } from './orb.js';
 import { openPanel, closePanel, placePanel, renderPanel, openConnect } from './panel.js';
+import { resolveDock } from '../shared/geometry.js';
 
 (() => {
   if (window.top !== window) return;                    // 不进 iframe
@@ -26,7 +27,7 @@ import { openPanel, closePanel, placePanel, renderPanel, openConnect } from './p
       schemaVersion: 2,
       connections: [],
       aggregate: { globalPct: null, binding: null },
-      ui: { orbScope: 'all', pos: null, docked: null, hiddenOrigins: [], order: [] },
+      ui: { orbScope: 'all', pos: null, docked: null, dockPos: null, hiddenOrigins: [], order: [] },
       providers: [],
     },
     pos: { x: Math.max(24, innerWidth - 110), y: Math.max(90, Math.round(innerHeight * 0.28)) },
@@ -88,7 +89,8 @@ import { openPanel, closePanel, placePanel, renderPanel, openConnect } from './p
     rsT = setTimeout(() => {
       if (!ctx.orbSlot) return;
       if (state.docked) {
-        state.pos = { ...dockOffset(state.docked) };
+        // 以 dockBase（权威停靠坐标）重建，避开悬停滑出的 ±16 瞬时偏移；沿边坐标保留并夹取
+        state.pos = resolveDock(state.docked, state.dockBase || state.pos, innerWidth, innerHeight);
         state.dockBase = { ...state.pos };
       } else {
         // 从「家」重新收敛而不是 clamp 当前值：视口重新变宽时球能弹回原位
@@ -115,7 +117,8 @@ import { openPanel, closePanel, placePanel, renderPanel, openConnect } from './p
       if (r.ui?.pos) { state.home = r.ui.pos; state.pos = clampPos(r.ui.pos); }
       // 此时 orbSlot 尚未创建（mountUI 在下方才执行），这里绝不能碰 DOM；
       // 之前在此 add class 会抛 TypeError 被外层 catch 吞掉 → mountUI 不再执行 → 球消失
-      if (r.ui?.docked) { state.pos = clampPos(dockOffset(r.ui.docked)); state.docked = r.ui.docked; state.dockBase = { ...state.pos }; }
+      // dockPos 缺失 / 非法（旧数据）→ resolveDock 回退该边正中 = 旧版行为
+      if (r.ui?.docked) { state.pos = clampPos(resolveDock(r.ui.docked, r.ui?.dockPos || null, innerWidth, innerHeight)); state.docked = r.ui.docked; state.dockBase = { ...state.pos }; }
     }
     state.matDark = detectDark();
     await mountUI();

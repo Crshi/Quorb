@@ -29,7 +29,7 @@ export const KEYS = {
 
 export const V2 = {
   meta: 'meta',       // { schemaVersion }
-  ui: 'ui',           // { orbScope, pos, docked, hiddenOrigins, order }
+  ui: 'ui',           // { orbScope, pos, docked, dockPos, hiddenOrigins, order }
   connPrefix: 'conn:',
   snapPrefix: 'snap:',
 };
@@ -82,7 +82,7 @@ export async function delSnap(id) {
 
 export async function getUi() {
   const o = await get({ [V2.ui]: null });
-  return o[V2.ui] || { orbScope: 'all', pos: null, docked: null, hiddenOrigins: [], order: [] };
+  return o[V2.ui] || { orbScope: 'all', pos: null, docked: null, dockPos: null, hiddenOrigins: [], order: [] };
 }
 export async function setUi(patch) {
   const cur = await getUi();

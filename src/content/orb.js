@@ -4,8 +4,9 @@
 import { resetText, bindingWin, thresholdCls } from '../shared/format.js';
 import { send } from './bridge.js';
 import { closePanel } from './panel.js';
+import { ORB, resolveDock } from '../shared/geometry.js';
 
-export const ORB = 56;
+export { ORB };   // ORB 与停靠几何同源（shared/geometry.js）；此处重导出兼容 panel.js 等既有 import
 
 /* tip / aria 注入的用户可见字符串（连接 label 属用户输入）统一转义 */
 const escT = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -163,16 +164,6 @@ export function renderPos(ctx, anim) {
   ctx.orbSlot.style.transform = `translate(${ctx.state.pos.x}px, ${ctx.state.pos.y}px)`;
 }
 
-export function dockOffset(side) {
-  const W = innerWidth, H = innerHeight;
-  return {
-    left: { x: -ORB * 0.52, y: (H - ORB) / 2 },
-    right: { x: W - ORB * 0.48, y: (H - ORB) / 2 },
-    top: { x: (W - ORB) / 2, y: -ORB * 0.52 },
-    bottom: { x: (W - ORB) / 2, y: H - ORB * 0.48 },
-  }[side];
-}
-
 function nearestEdge(ctx) {
   const cx = ctx.state.pos.x + ORB / 2, cy = ctx.state.pos.y + ORB / 2;
   const d = { left: cx, right: innerWidth - cx, top: cy, bottom: innerHeight - cy };
@@ -180,7 +171,7 @@ function nearestEdge(ctx) {
 }
 
 function dockTo(ctx, side) {
-  ctx.state.pos = { ...dockOffset(side) };
+  ctx.state.pos = resolveDock(side, ctx.state.pos, innerWidth, innerHeight);   // 贴边重算，沿边保留松手落点
   ctx.state.dockBase = { ...ctx.state.pos };
   ctx.state.docked = side;
   ctx.orbSlot.classList.add('docked');
@@ -200,7 +191,12 @@ function undock(ctx) {
 let savePosT;
 export function savePos(ctx) {
   clearTimeout(savePosT);
-  savePosT = setTimeout(() => send({ type: 'quorb/ui:save', pos: ctx.state.home || ctx.state.pos, docked: ctx.state.docked }), 400);
+  savePosT = setTimeout(() => send({
+    type: 'quorb/ui:save',
+    pos: ctx.state.home || ctx.state.pos,
+    docked: ctx.state.docked,
+    dockPos: ctx.state.docked ? { ...ctx.state.pos } : null,   // 停靠坐标单独持久化（沿边保留用）
+  }), 400);
 }
 
 export function wireOrb(ctx) {
